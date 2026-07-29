@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strivepath CRM — Sales Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#13273D; --navy-2:#1D3A57; --navy-3:#284B6E;
+  --paper:#F4F6F9; --card:#FFFFFF; --line:#E1E7EE; --line-2:#CBD5E0;
+  --ink:#1B2733; --ink-2:#54677A; --ink-3:#8496A8;
+  --brass:#B98A2F; --brass-soft:#FBF3E0;
+  --green:#1E7A46; --green-soft:#E3F3E9;
+  --red:#B3372F; --red-soft:#FBE9E7;
+  --amber:#A66A12; --amber-soft:#FCF1DE;
+  --blue:#2563A8; --blue-soft:#E4EEF8;
+  --violet:#6D4FA3; --violet-soft:#EFEAF8;
+  --teal:#0E7C7B; --teal-soft:#E1F2F2;
+  --grey-soft:#EDF1F5;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(19,39,61,.06),0 4px 14px rgba(19,39,61,.06);
+  --shadow-lg:0 8px 30px rgba(19,39,61,.18);
+  font-size:15px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:.92rem;color:var(--ink)}
+
+/* ============ APP SHELL ============ */
+.shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:18px;padding:0 22px;height:58px;position:sticky;top:0;z-index:60}
+.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.brand .logo{font-family:'Manrope';font-weight:800;font-size:1.12rem;letter-spacing:.01em}
+.brand .logo em{font-style:normal;color:#E8C776}
+.brand .tag{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#8FA6BE}
+.nav{display:flex;gap:2px;margin-left:8px}
+.nav button{background:none;border:0;color:#B9C8D8;font-weight:600;font-size:.9rem;padding:8px 13px;border-radius:8px;transition:.15s}
+.nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav button.active{color:#fff;background:var(--navy-3)}
+.topbar .spacer{flex:1}
+.gsearch{position:relative}
+.gsearch input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:8px;color:#fff;padding:7px 12px 7px 32px;width:220px;outline:none}
+.gsearch input::placeholder{color:#8FA6BE}
+.gsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.6}
+.btn{border:0;border-radius:8px;font-weight:600;font-size:.9rem;padding:8px 15px;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn-gold{background:#E8C776;color:#3A2E10}
+.btn-gold:hover{background:#F0D48E}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line-2)}
+.btn-ghost:hover{background:var(--grey-soft);color:var(--ink)}
+.btn-danger{background:var(--red-soft);color:var(--red)}
+.btn-sm{padding:5px 10px;font-size:.82rem}
+
+.main{flex:1;padding:22px;max-width:1500px;width:100%;margin:0 auto}
+.view{display:none}
+.view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.viewhead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.viewhead h1{font-family:'Manrope';font-size:1.32rem;font-weight:800;color:var(--navy)}
+.viewhead .sub{color:var(--ink-3);font-size:.86rem}
+.viewhead .grow{flex:1}
+
+/* ============ DASHBOARD ============ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .lbl{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.kpi .val{font-family:'Manrope';font-size:1.55rem;font-weight:800;color:var(--navy);line-height:1.1}
+.kpi .val small{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-left:3px}
+.kpi.hl{background:var(--navy);border-color:var(--navy)}
+.kpi.hl .lbl{color:#8FA6BE}
+.kpi.hl .val{color:#E8C776}
+.kpi.warn .val{color:var(--red)}
+.kpi .delta{font-size:.75rem;color:var(--ink-2);margin-top:4px}
+
+.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.panel h3{font-family:'Manrope';font-size:.95rem;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h3 .cnt{font-size:.72rem;font-weight:700;background:var(--grey-soft);color:var(--ink-2);border-radius:20px;padding:2px 9px}
+.panel.span2{grid-column:span 2}
+
+.hbar{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:10px;padding:5px 0;font-size:.86rem}
+.hbar .name{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .track{background:var(--grey-soft);border-radius:5px;height:16px;position:relative;overflow:hidden}
+.hbar .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;min-width:2px;transition:width .4s ease}
+.hbar .num{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:.8rem}
+
+/* funnel strip */
+.funnel{display:flex;gap:4px;margin-bottom:18px}
+.fstage{flex:1;min-width:0;border-radius:7px;padding:9px 10px;color:#fff;position:relative;cursor:pointer;transition:.15s}
+.fstage:hover{filter:brightness(1.08)}
+.fstage .fs-n{font-family:'Manrope';font-weight:800;font-size:1.1rem}
+.fstage .fs-l{font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.mini-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.mini-table th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--line)}
+.mini-table td{padding:7px 8px;border-bottom:1px solid var(--paper);vertical-align:middle}
+.mini-table tr:hover td{background:#FAFBFD}
+.empty-note{color:var(--ink-3);font-size:.85rem;padding:14px 4px;text-align:center}
+
+/* ============ PIPELINE ============ */
+.board-wrap{overflow-x:auto;padding-bottom:10px}
+.board{display:flex;gap:12px;min-height:60vh;align-items:flex-start}
+.col{background:#ECF0F5;border:1px solid var(--line);border-radius:var(--radius);width:262px;flex:0 0 262px;display:flex;flex-direction:column;max-height:76vh}
+.col.dragover{outline:2px dashed var(--brass);outline-offset:-2px;background:var(--brass-soft)}
+.colhead{padding:11px 13px 9px;border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;border-radius:var(--radius) var(--radius) 0 0}
+.colhead .ct{display:flex;align-items:center;gap:8px}
+.colhead .dot{width:9px;height:9px;border-radius:50%}
+.colhead .cn{font-family:'Manrope';font-weight:800;font-size:.86rem;color:var(--navy);flex:1}
+.colhead .cc{font-size:.74rem;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:14px;padding:1px 8px}
+.colhead .cv{font-size:.72rem;color:var(--ink-3);margin-top:4px;font-variant-numeric:tabular-nums}
+.colhead .cv b{color:var(--brass);font-weight:700}
+.cards{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:64px}
+.lead-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:8px;padding:10px 11px;box-shadow:0 1px 2px rgba(19,39,61,.05);cursor:grab;transition:.12s}
+.lead-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.lead-card.dragging{opacity:.45;cursor:grabbing}
+.lead-card .lc-co{font-weight:700;font-size:.88rem;color:var(--navy);margin-bottom:2px}
+.lead-card .lc-sv{font-size:.76rem;color:var(--ink-2)}
+.lead-card .lc-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:6px}
+.lead-card .lc-val{font-size:.8rem;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+.lead-card .lc-val.zero{color:var(--ink-3);font-weight:500}
+.avatar{width:22px;height:22px;border-radius:50%;background:var(--navy-3);color:#fff;font-size:.62rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px}
+.avatar.none{background:var(--line-2);color:var(--ink-2)}
+.lc-flag{font-size:.68rem;font-weight:600;border-radius:5px;padding:2px 6px;margin-top:7px;display:inline-block}
+.lc-flag.overdue{background:var(--red-soft);color:var(--red)}
+.lc-flag.soon{background:var(--amber-soft);color:var(--amber)}
+.lc-flag.prio{background:var(--violet-soft);color:var(--violet);margin-left:4px}
+
+/* ============ TABLES / LIST VIEWS ============ */
+.toolrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+.toolrow select,.toolrow input[type=text],.toolrow input[type=search]{border:1px solid var(--line-2);border-radius:8px;padding:7px 11px;background:#fff;outline:none;min-width:120px}
+.toolrow input:focus,.toolrow select:focus{border-color:var(--navy-3)}
+.toolrow .grow{flex:1}
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+table.data{width:100%;border-collapse:collapse;font-size:.87rem;min-width:900px}
+table.data th{position:sticky;top:0;background:#FAFBFD;text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+table.data th:hover{color:var(--navy)}
+table.data th .arrow{font-size:.6rem;margin-left:3px}
+table.data td{padding:10px 12px;border-bottom:1px solid var(--paper);vertical-align:middle;white-space:nowrap}
+table.data td.wrap{white-space:normal;min-width:180px;max-width:340px}
+table.data tbody tr{cursor:pointer;transition:.1s}
+table.data tbody tr:hover{background:#F6F9FC}
+.pill{display:inline-block;font-size:.73rem;font-weight:600;border-radius:14px;padding:3px 10px;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:var(--ink-3);font-size:.8rem}
+
+/* ============ MODAL / DRAWER ============ */
+.overlay{position:fixed;inset:0;background:rgba(13,25,38,.5);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);width:100%;max-width:760px;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.mhead h2{font-family:'Manrope';font-size:1.08rem;font-weight:800;color:var(--navy);flex:1}
+.mhead .xid{font-size:.75rem;font-weight:700;color:var(--brass);background:var(--brass-soft);padding:3px 9px;border-radius:6px}
+.mclose{background:none;border:0;font-size:1.3rem;color:var(--ink-3);line-height:1;padding:4px 8px;border-radius:6px}
+.mclose:hover{background:var(--grey-soft);color:var(--ink)}
+.mbody{padding:18px 22px;max-height:66vh;overflow:auto}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fgrid .full{grid-column:1/-1}
+.field label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 11px;background:#fff;outline:none;transition:.12s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--navy-3);box-shadow:0 0 0 3px rgba(40,75,110,.1)}
+.field textarea{resize:vertical;min-height:74px}
+.fsection{grid-column:1/-1;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);border-bottom:1px solid var(--line);padding-bottom:5px;margin-top:6px}
+.mfoot{display:flex;gap:10px;padding:14px 22px;border-top:1px solid var(--line);align-items:center}
+.mfoot .grow{flex:1}
+.activity{margin-top:4px}
+.activity .act{display:flex;gap:10px;font-size:.82rem;padding:7px 0;border-bottom:1px dashed var(--line)}
+.activity .act .when{color:var(--ink-3);flex:0 0 88px;font-variant-numeric:tabular-nums}
+.act-add{display:flex;gap:8px;margin-top:10px}
+.act-add input{flex:1;border:1px solid var(--line-2);border-radius:8px;padding:8px 11px;outline:none}
+
+/* toast */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:10px 20px;border-radius:10px;font-size:.88rem;box-shadow:var(--shadow-lg);transition:.25s;z-index:200;opacity:0}
+.toast.show{transform:translateX(-50%);opacity:1}
+
+/* settings */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.chiplist{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chip{background:var(--grey-soft);border:1px solid var(--line);border-radius:16px;padding:4px 6px 4px 12px;font-size:.82rem;display:inline-flex;align-items:center;gap:6px}
+.chip button{background:none;border:0;color:var(--ink-3);font-size:.9rem;line-height:1;padding:0 4px}
+.chip button:hover{color:var(--red)}
+.addrow{display:flex;gap:7px}
+.addrow input{flex:1;border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;outline:none}
+.note{font-size:.8rem;color:var(--ink-3);line-height:1.5;margin-top:10px}
+
+@media (max-width:920px){
+  .dashgrid{grid-template-columns:1fr}
+  .panel.span2{grid-column:span 1}
+  .fgrid{grid-template-columns:1fr}
+  .nav{overflow-x:auto}
+  .gsearch input{width:130px}
+  .funnel{flex-wrap:wrap}
+  .fstage{flex:1 1 30%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="logo">Strivepath <em>CRM</em></span><span class="tag">Sales Pipeline</span></div>
+    <nav class="nav" id="nav">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="pipeline">Pipeline</button>
+      <button data-view="leads">Leads</button>
+      <button data-view="companies">Companies</button>
+      <button data-view="contacts">Contacts</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="gsearch">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="globalSearch" type="search" placeholder="Search leads, companies…">
+    </div>
+    <button class="btn btn-gold" onclick="openLeadModal()">＋ New Lead</button>
+  </header>
+
+  <main class="main">
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view active" id="view-dashboard">
+      <div class="viewhead">
+        <h1>Lead Management Dashboard</h1>
+        <span class="sub" id="dashDate"></span>
+        <div class="grow"></div>
+        <button class="btn btn-ghost btn-sm" onclick="render()">↻ Refresh</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="dashgrid">
+        <div class="panel"><h3>Leads by Status</h3><div id="chStatus"></div></div>
+        <div class="panel"><h3>Leads by Service</h3><div id="chService"></div></div>
+        <div class="panel"><h3>Leads by Source</h3><div id="chSource"></div></div>
+        <div class="panel"><h3>Leads by Owner</h3><div id="chOwner"></div></div>
+        <div class="panel span2"><h3>Follow-ups due — next 30 days <span class="cnt" id="dueCnt">0</span></h3><div id="dueTable"></div></div>
+        <div class="panel span2"><h3 style="color:var(--red)">Overdue follow-ups — action required <span class="cnt" id="odCnt">0</span></h3><div id="odTable"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= PIPELINE ================= -->
+    <section class="view" id="view-pipeline">
+      <div class="viewhead">
+        <h1>Sales Pipeline</h1>
+        <span class="sub">Drag cards between stages to update lead status</span>
+        <div class="grow"></div>
+        <select id="pipeOwner" onchange="renderBoard()"></select>
+        <select id="pipeService" onchange="renderBoard()"></select>
+      </div>
+      <div class="board-wrap"><div class="board" id="board"></div></div>
+    </section>
+
+    <!-- ================= LEADS ================= -->
+    <section class="view" id="view-leads">
+      <div class="viewhead">
+        <h1>Leads</h1><span class="sub" id="leadCount"></span>
+        <div class="grow"></div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV('leads')">⬇ Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openLeadModal()">＋ New Lead</button>
+      </div>
+      <div class="toolrow">
+        <input type="search" id="fSearch" placeholder="Search company, contact, notes…" class="grow" oninput="renderLeads()">
+        <select id="fStatus" onchange="renderLeads()"></select>
+        <select id="fService" onchange="renderLeads()"></select>
+        <select id="fSource" onchange="renderLeads()"></select>
+        <select id="fOwner" onchange="renderLeads()"></select>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data" id="leadsTable"><thead></thead><tbody></tbody></table>
+        <div class="tfoot"><span id="leadFoot"></span><span>Click a row to open · SAR values</span></div>
+      </div>
+    </section>
+
+    <!-- ================= COMPANIES ================= -->
+    <section class="view" id="view-companies">
+      <div class="viewhead">
+        <h1>Companies</h1><span class="sub" id="coCount"></span>
+        <div class="grow"></div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV('companies')">⬇ Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openCompanyModal()">＋ New Company</button>
+      </div>
+      <div class="toolrow">
+        <input type="search" id="fCoSearch" placeholder="Search companies…" class="grow" oninput="renderCompanies()">
+        <select id="fIndustry" onchange="renderCompanies()"></select>
+        <select id="fProvince" onchange="renderCompanies()"></select>
+      </div>
+      <div class="tbl-wrap"><table class="data" id="coTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ================= CONTACTS ================= -->
+    <section class="view" id="view-contacts">
+      <div class="viewhead">
+        <h1>Contacts</h1><span class="sub" id="ctCount"></span>
+        <div class="grow"></div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV('contacts')">⬇ Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openContactModal()">＋ New Contact</button>
+      </div>
+      <div class="toolrow">
+        <input type="search" id="fCtSearch" placeholder="Search contacts…" class="grow" oninput="renderContacts()">
+      </div>
+      <div class="tbl-wrap"><table class="data" id="ctTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings">
+      <div class="viewhead"><h1>Settings</h1><span class="sub">Dropdown lists, data backup &amp; restore</span></div>
+      <div class="setgrid" id="listEditors"></div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Data backup</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="exportJSON()">⬇ Download full backup (JSON)</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆ Restore from backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+          <button class="btn btn-danger btn-sm" onclick="resetData()">Reset to original Excel data</button>
+        </div>
+        <p class="note">Data is saved automatically in this browser (when opened as a local file or hosted site). Download a JSON backup regularly to share the latest state with the team, or restore a backup received from a colleague. CSV exports on each tab open cleanly in Excel.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Lead modal -->
+<div class="overlay" id="leadOverlay">
+  <div class="modal">
+    <div class="mhead"><h2 id="leadModalTitle">New Lead</h2><span class="xid" id="leadModalId"></span><button class="mclose" onclick="closeModal('leadOverlay')">×</button></div>
+    <div class="mbody">
+      <div class="fgrid" id="leadForm">
+        <div class="fsection">Company &amp; contact</div>
+        <div class="field"><label>Company</label><input id="lf_company" list="companyList" placeholder="Type or pick a company"><datalist id="companyList"></datalist></div>
+        <div class="field"><label>Primary contact</label><input id="lf_contact" placeholder="Contact name"></div>
+        <div class="field"><label>Email</label><input id="lf_email" type="email" placeholder="name@company.com"></div>
+        <div class="field"><label>Phone</label><input id="lf_phone" placeholder="05x xxx xxxx"></div>
+        <div class="fsection">Deal</div>
+        <div class="field"><label>Service</label><select id="lf_service"></select></div>
+        <div class="field"><label>Lead source</label><select id="lf_source"></select></div>
+        <div class="field"><label>Status</label><select id="lf_status"></select></div>
+        <div class="field"><label>Owner / assigned to</label><select id="lf_owner"></select></div>
+        <div class="field"><label>Estimated value (SAR)</label><input id="lf_value" type="number" min="0" step="100"></div>
+        <div class="field"><label>Win probability</label><select id="lf_prob"></select></div>
+        <div class="field"><label>Priority</label><select id="lf_priority"><option>Normal</option><option>High</option><option>Low</option></select></div>
+        <div class="field"><label>Expected close date</label><input id="lf_close" type="date"></div>
+        <div class="fsection">Follow-up</div>
+        <div class="field"><label>Date created</label><input id="lf_created" type="date"></div>
+        <div class="field"><label>Last action date</label><input id="lf_lastAction" type="date"></div>
+        <div class="field"><label>Next follow-up</label><input id="lf_followUp" type="date"></div>
+        <div class="field" id="lostWrap" style="display:none"><label>Lost reason</label><input id="lf_lostReason" placeholder="Why was it lost?"></div>
+        <div class="field full"><label>Notes</label><textarea id="lf_notes"></textarea></div>
+        <div class="field full" id="activityWrap" style="display:none">
+          <label>Activity log</label>
+          <div class="activity" id="activityLog"></div>
+          <div class="act-add"><input id="actInput" placeholder="Log a call, meeting or note… (press Enter)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-danger btn-sm" id="leadDeleteBtn" style="display:none" onclick="deleteLead()">Delete</button>
+      <div class="grow"></div>
+      <button class="btn btn-ghost" onclick="closeModal('leadOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLead()">Save lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- Company modal -->
+<div class="overlay" id="coOverlay">
+  <div class="modal" style="max-width:620px">
+    <div class="mhead"><h2 id="coModalTitle">New Company</h2><span class="xid" id="coModalId"></span><button class="mclose" onclick="closeModal('coOverlay')">×</button></div>
+    <div class="mbody"><div class="fgrid">
+      <div class="field full"><label>Company name</label><input id="cf_name"></div>
+      <div class="field"><label>Ownership type</label><select id="cf_ownership"></select></div>
+      <div class="field"><label>Industry</label><select id="cf_industry"></select></div>
+      <div class="field"><label>Company size</label><select id="cf_size"></select></div>
+      <div class="field"><label>Province</label><select id="cf_province"></select></div>
+      <div class="field"><label>City / location</label><input id="cf_location"></div>
+      <div class="field"><label>Website</label><input id="cf_website" placeholder="https://"></div>
+      <div class="field full"><label>Notes</label><textarea id="cf_notes"></textarea></div>
+    </div></div>
+    <div class="mfoot">
+      <button class="btn btn-danger btn-sm" id="coDeleteBtn" style="display:none" onclick="deleteCompany()">Delete</button>
+      <div class="grow"></div>
+      <button class="btn btn-ghost" onclick="closeModal('coOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany()">Save company</button>
+    </div>
+  </div>
+</div>
+
+<!-- Contact modal -->
+<div class="overlay" id="ctOverlay">
+  <div class="modal" style="max-width:620px">
+    <div class="mhead"><h2 id="ctModalTitle">New Contact</h2><span class="xid" id="ctModalId"></span><button class="mclose" onclick="closeModal('ctOverlay')">×</button></div>
+    <div class="mbody"><div class="fgrid">
+      <div class="field"><label>Name</label><input id="tf_name"></div>
+      <div class="field"><label>Job title</label><input id="tf_title"></div>
+      <div class="field full"><label>Company</label><input id="tf_company" list="companyList" placeholder="Type or pick a company"></div>
+      <div class="field"><label>Email</label><input id="tf_email" type="email"></div>
+      <div class="field"><label>Phone</label><input id="tf_phone"></div>
+      <div class="field"><label>Alternative number</label><input id="tf_alt"></div>
+    </div></div>
+    <div class="mfoot">
+      <button class="btn btn-danger btn-sm" id="ctDeleteBtn" style="display:none" onclick="deleteContact()">Delete</button>
+      <div class="grow"></div>
+      <button class="btn btn-ghost" onclick="closeModal('ctOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save contact</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="seedData" type="application/json">{"leads": [{"id": "LD 001", "created": "2026-07-19", "companyId": "COMP- 001", "company": "Royal Malabar", "contact": "Azeez", "source": "Management Reference", "service": "Auditing", "status": "New", "value": 15000, "prob": 1, "lastAction": "", "followUp": "2026-08-15", "owner": "Muhammed", "notes": "When he comes back for vacation, we can sit together and discuss."}, {"id": "LD 002", "created": "2026-07-19", "companyId": "COMP- 002", "company": "Starlinks", "contact": "firoz", "source": "Management Reference", "service": "Finalisation & Review", "status": "New", "value": 2000, "prob": 0.7, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "bulding metrails shop jubail dmm kobar.now zoho implientation completed.books on discussion future get a chance ."}, {"id": "LD 003", "created": "2026-07-19", "companyId": "COMP- 003", "company": "MTH", "contact": "Hyder", "source": "Management Reference", "service": "Auditing", "status": "New", "value": 10000, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "Regarding the SAGIA/MISA license, he said that auditing is not required. Only bookkeeping and preparation of accounts are needed"}, {"id": "LD 004", "created": "2026-07-19", "companyId": "COMP- 004", "company": "Laser Craft", "contact": "Hyder", "source": "Management Reference", "service": "Books Cleaning For Audit", "status": "New", "value": 5000, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": ""}, {"id": "LD 005", "created": "2026-07-19", "companyId": "COMP- 005", "company": "Saga al arabia", "contact": "shuaibkka", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "next year auditing"}, {"id": "LD 006", "created": "2026-07-19", "companyId": "COMP- 006", "company": "Shamseer Company", "contact": "shuaibkka", "source": "Management Reference", "service": "Books Cleaning For Audit", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": ""}, {"id": "LD 007", "created": "2026-07-19", "companyId": "COMP- 007", "company": "Faa Kart", "contact": "Rabeeh", "source": "Management Reference", "service": "Finalisation & Review", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "The scope has been sent and discussions are ongoing. I am following up regularly. It may take some time as the owner has gone on Eid leave. Now oodo software changing -after we can check the review"}, {"id": "LD 008", "created": "2026-07-19", "companyId": "COMP- 008", "company": "Alfa Logistics", "contact": "shamseerkka", "source": "Management Reference", "service": "Book keeping", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "riyad based new open company shamseer frnd is my owner . This month need to go riyad"}, {"id": "LD 009", "created": "2026-07-19", "companyId": "COMP- 009", "company": "B gate", "contact": "Moahmmedali", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 1, "lastAction": "", "followUp": "", "owner": "Muhammed", "notes": "next audit time call"}, {"id": "LD 010", "created": "2026-07-19", "companyId": "COMP- 010", "company": "Mysan", "contact": "faizal kka", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "next audit time call"}, {"id": "LD 011", "created": "2026-07-19", "companyId": "COMP- 011", "company": "Tanul Frozen", "contact": "Sajeer", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "he intrusted about books & audit"}, {"id": "LD 012", "created": "2026-07-19", "companyId": "COMP- 012", "company": "Ibrahim Mangalore business", "contact": "shameer", "source": "Management Reference", "service": "Finalisation & Review", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He has many companies and establishments. We met him directly and discussed the matter. He has assigned us an assignment to prepare the books of accounts for his company in Jubail."}, {"id": "LD 013", "created": "2026-07-19", "companyId": "COMP- 013", "company": "Kabeer Mangalore business", "contact": "Shuhaib", "source": "Management Reference", "service": "Zoho", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "The business is currently under MOC and operations are frozen. In the future, they may apply for a SAGIA/MISA license, but there is no requirement at present. Their books are properly maintained. He will discuss this matter with his partner, and they may need Zoho Books in the future"}, {"id": "LD 014", "created": "2026-07-19", "companyId": "COMP- 014", "company": "Shabeer Mangalore business", "contact": "Ibrahim", "source": "Client Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Nasar MTH Reference"}, {"id": "LD 015", "created": "2026-07-19", "companyId": "COMP- 015", "company": "Fast trade", "contact": "Kabeer", "source": "Client Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Nasar MTH Reference"}, {"id": "LD 016", "created": "2026-07-19", "companyId": "COMP- 016", "company": "Ajmal Jubail Company", "contact": "Shabeer", "source": "Client Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Nasar MTH Reference"}, {"id": "LD 017", "created": "2026-07-19", "companyId": "COMP- 017", "company": "kabeer cigarate", "contact": "Aswin", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Co Anas, he open new sagiya . Total 3 cr . Yearly 5 millon sales . After eid quates"}, {"id": "LD 018", "created": "2026-07-19", "companyId": "COMP- 018", "company": "mammadukka mandhi world", "contact": "ax maduvil", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "C/o latheef kka, he went for eid leave . Manufacting company"}, {"id": "LD 019", "created": "2026-07-20", "companyId": "COMP- 019", "company": "kabeer cigarate", "contact": "kabeer", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "c/o latheef anchalan"}, {"id": "LD 020", "created": "2026-07-20", "companyId": "COMP- 020", "company": "kalam", "contact": "fujistar", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "They have a well-established team. They have signed a five-year auditing agreement and also have a separate auditing and accounts team."}, {"id": "LD 021", "created": "2026-07-21", "companyId": "COMP- 021", "company": "shabu tading", "contact": "shahabas", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "c/o lathees achalan - . However, we should follow up with them when the next audit period approaches"}, {"id": "LD 022", "created": "2026-07-22", "companyId": "COMP- 022", "company": "dubba", "contact": "shihab dubba", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "c/o latheef anchalan - we need connect audit time"}, {"id": "LD 023", "created": "2026-07-23", "companyId": "COMP- 023", "company": "bbb", "contact": "shihab babu", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "c/o latheef anchalan . We need to conect audit time"}, {"id": "LD 024", "created": "2026-07-24", "companyId": "COMP- 024", "company": "mahir group", "contact": "mahir", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "They discussed the possibility of a Finance Manager (FM) role. They operate businesses across several different divisions, so there may be opportunities to work together in the future. The role would be similar to a Finance Manager or Virtual CFO. We can reconnect with them during their next audit period to explore potential collaboration."}, {"id": "LD 025", "created": "2026-07-25", "companyId": "COMP- 025", "company": "navas ali", "contact": "impex", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "We can reconnect with them during the next audit period."}, {"id": "LD 026", "created": "2026-07-26", "companyId": "COMP- 026", "company": "shalu", "contact": "malbariz", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "We had connected earlier, and they mentioned that we can discuss the books-related matters. However, when we are trying to contact them now, they are not answering the calls. They may be busy, but currently there is no response from their side."}, {"id": "LD 027", "created": "2026-07-27", "companyId": "COMP- 027", "company": "gandoora", "contact": "shihab", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Latheef ikka is a friend. We can connect with him during the audit time"}, {"id": "LD 028", "created": "2026-07-28", "companyId": "COMP- 028", "company": "focuz", "contact": "shabeer", "source": "Management Reference", "service": "", "status": "New", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He is based in Riyadh and has many Arabic clients. We can make use of his network and connections"}, {"id": "LD 029", "created": "2026-07-29", "companyId": "COMP- 029", "company": "iqbal", "contact": "", "source": "Management Reference", "service": "Company formation", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He is running a business in Riyadh and is Shibi's father-in-law. He has around 35 years of business experience in Saudi Arabia across different sectors. Most of his business is Kafeel-oriented, and he has a strong network in the market.\n\nHe is currently in Kerala. Once he returns to Riyadh, we can arrange a meeting with him. I believe we can explore more business opportunities and build valuable connections through his network"}, {"id": "LD 030", "created": "2026-07-30", "companyId": "COMP- 030", "company": "suhas cheppalli", "contact": "suhas", "source": "Management Reference", "service": "Company formation", "status": "new", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "Based on publicly available information, Suhas Cheppali is a business growth and sales consultant based in Riyadh. He is known for leading the Riyadh Business Growth Club (RBGC), a networking and collaboration community for business owners and entrepreneurs. The club focuses on business growth, referrals, strategy discussions, and collaboration rather than traditional networking or sales pitches"}, {"id": "LD 031", "created": "2026-07-31", "companyId": "COMP- 031", "company": "juda", "contact": "arshad cheruvadi", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "I already connected with them. We can reconnect during the audit period. At the moment, they don't seem very interested."}, {"id": "LD 032", "created": "", "companyId": "COMP- 032", "company": "car workers", "contact": "hariskka", "source": "Management Reference", "service": "Company formation", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "I meet directly when I go to riyad time . He intrusted about formation. Future we had a chance about .Harish has another partner as well. We can connect with Iqbal when the invoice comes."}, {"id": "LD 033", "created": "", "companyId": "COMP- 033", "company": "car workers", "contact": "iqbalkka", "source": "Management Reference", "service": "Company formation", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "harikks parter . He intrusted about formation. Future we had a chance about .Harish has another partner as well. We can connect with Iqbal when the invoice comes."}, {"id": "LD 034", "created": "", "companyId": "COMP- 034", "company": "0", "contact": "shareefkka", "source": "Management Reference", "service": "Company formation", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He has been running businesses in Saudi Arabia and Bahrain. After one year, he established a new foreign investment company in Saudi Arabia"}, {"id": "LD 035", "created": "", "companyId": "COMP- 035", "company": "b gate contract", "contact": "shareef  lulu", "source": "Management Reference", "service": "Books Cleaning For Audit", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He is running a contracting company in Dammam. The company has several different divisions and provides AC installation, maintenance, and general contracting services"}, {"id": "LD 036", "created": "", "companyId": "COMP- 036", "company": "buraq", "contact": "thanif", "source": "Management Reference", "service": "Company formation", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He is running a logistics company and is planning to establish a new foreign investment company in Saudi Arabia."}, {"id": "LD 037", "created": "", "companyId": "COMP- 037", "company": "synergy", "contact": "thoufiq", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "asif reference- no requirement now . Audit time need a call"}, {"id": "LD 038", "created": "", "companyId": "COMP- 038", "company": "juda", "contact": "rashid", "source": "Management Reference", "service": "Auditing", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "audit time just a call"}, {"id": "LD 039", "created": "", "companyId": "COMP- 039", "company": "basheerkka", "contact": "basheerkka", "source": "Management Reference", "service": "Books Cleaning For Audit", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "The Google Meet has been completed. The next step is SOP restructuring and the remaining setup. He is currently in his hometown. Once he returns to Saudi Arabia, we can sit together and discuss everything."}, {"id": "LD 040", "created": "", "companyId": "COMP- 041", "company": "Fujistar", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "He is working in the procurement department at Globe. They provided more leed  details."}, {"id": "LD 041", "created": "", "companyId": "COMP- 041", "company": "Fujistar", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": "They provided more leed  details."}, {"id": "LD 042", "created": "", "companyId": "COMP- 042", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 043", "created": "", "companyId": "COMP- 043", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 044", "created": "", "companyId": "COMP- 044", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 045", "created": "", "companyId": "COMP- 045", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 046", "created": "", "companyId": "COMP- 046", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 047", "created": "", "companyId": "COMP- 047", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 048", "created": "", "companyId": "COMP- 048", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 049", "created": "", "companyId": "COMP- 049", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 050", "created": "", "companyId": "COMP- 050", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 051", "created": "", "companyId": "COMP- 051", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}, {"id": "LD 052", "created": "", "companyId": "COMP- 052", "company": "", "contact": "", "source": "", "service": "", "status": "", "value": 0, "prob": 0, "lastAction": "", "followUp": "", "owner": "", "notes": ""}], "companies": [{"id": "COMP- 001", "name": "Royal Malabar", "ownership": "Foreign Company", "industry": "Retail", "size": "100.-250", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Restaurant"}, {"id": "COMP- 002", "name": "Starlinks", "ownership": "Sole propriotorship", "industry": "Retail", "size": "6.-10", "website": "", "province": "Eastern", "location": "Jubail", "notes": "Building Material / Safety"}, {"id": "COMP- 003", "name": "MTH", "ownership": "Saudi Company", "industry": "Service", "size": "6.-10", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Kitchen Equipment service"}, {"id": "COMP- 004", "name": "Laser Craft", "ownership": "Saudi Company", "industry": "Manufacturing", "size": "6.-10", "website": "", "province": "Eastern", "location": "Dammam", "notes": "CNC Fabrication"}, {"id": "COMP- 005", "name": "Saga al arabia", "ownership": "Saudi Company", "industry": "Manufacturing", "size": "26.-50", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Building Material"}, {"id": "COMP- 006", "name": "Shamseer Company", "ownership": "Sole propriotorship", "industry": "Retail", "size": "0-5", "website": "", "province": "", "location": "Riyadh", "notes": "Safety"}, {"id": "COMP- 007", "name": "Faa Kart", "ownership": "Saudi Company", "industry": "Trading", "size": "11.-25", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Supply to projects"}, {"id": "COMP- 008", "name": "Alfa Logistics", "ownership": "Saudi Company", "industry": "Service", "size": "0-5", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Logistics"}, {"id": "COMP- 009", "name": "B gate", "ownership": "Saudi Company", "industry": "Contracting", "size": "0-5", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Construction"}, {"id": "COMP- 010", "name": "Mysan", "ownership": "Saudi Company", "industry": "Trading", "size": "11.-25", "website": "", "province": "Eastern", "location": "Jubail", "notes": "Generator spares sales"}, {"id": "COMP- 011", "name": "Tanul Frozen", "ownership": "Sole propriotorship", "industry": "Retail", "size": "0-5", "website": "", "province": "Eastern", "location": "Khobar", "notes": "Frozen Meat"}, {"id": "COMP- 012", "name": "Ibrahim Mangalore business", "ownership": "Sole propriotorship", "industry": "Trading", "size": "11.-25", "website": "", "province": "Eastern", "location": "Dammam", "notes": ""}, {"id": "COMP- 013", "name": "Kabeer Mangalore business", "ownership": "Sole propriotorship", "industry": "Trading", "size": "11.-25", "website": "", "province": "Eastern", "location": "Dammam", "notes": ""}, {"id": "COMP- 014", "name": "Shabeer Mangalore business", "ownership": "Sole propriotorship", "industry": "Trading", "size": "11.-25", "website": "", "province": "Eastern", "location": "Dammam", "notes": ""}, {"id": "COMP- 015", "name": "Fast trade", "ownership": "Foreign Company", "industry": "Trading", "size": "26.-50", "website": "", "province": "Eastern", "location": "Dammam", "notes": "Import"}, {"id": "COMP- 016", "name": "Ajmal Jubail Company", "ownership": "Foreign Company", "industry": "Manufacturing", "size": "0-5", "website": "", "province": "Eastern", "location": "Jubail", "notes": ""}, {"id": "COMP- 017", "name": "kabeer cigarate", "ownership": "Foreign Company", "industry": "trading", "size": "0-5", "website": "", "province": "", "location": "jeddah", "notes": "general trading"}, {"id": "COMP- 018", "name": "mammadukka mandhi world", "ownership": "Foreign Company", "industry": "trading", "size": "100.-250", "website": "", "province": "", "location": "jeddah", "notes": "Restaurant"}, {"id": "COMP- 019", "name": "cigarete company", "ownership": "Foreign Company", "industry": "Trading", "size": "51.-100", "website": "", "province": "Eastern", "location": "Dammam", "notes": "trading supply"}, {"id": "COMP- 020", "name": "shahabas", "ownership": "Foreign Company", "industry": "Trading", "size": "0-5", "website": "", "province": "", "location": "jeddah", "notes": "Restaurant"}, {"id": "COMP- 021", "name": "dubba", "ownership": "Foreign Company", "industry": "Service", "size": "11.-25", "website": "", "province": "", "location": "jeddah", "notes": "Restaurant"}, {"id": "COMP- 022", "name": "bbb", "ownership": "Foreign Company", "industry": "Service", "size": "11.-25", "website": "", "province": "", "location": "jeddah", "notes": "import"}, {"id": "COMP- 023", "name": "mahir group", "ownership": "Foreign Company", "industry": "Trading", "size": "51.-100", "website": "", "province": "", "location": "Riyadh", "notes": "group of business"}, {"id": "COMP- 024", "name": "impex", "ownership": "Foreign Company", "industry": "Service", "size": "100.-250", "website": "", "province": "", "location": "kobhar", "notes": "group of business"}, {"id": "COMP- 025", "name": "malbariz", "ownership": "Foreign Company", "industry": "Service", "size": "51.-100", "website": "", "province": "", "location": "Dammam", "notes": "Restaurant"}, {"id": "COMP- 026", "name": "gandora", "ownership": "Sole propriotorship", "industry": "service", "size": "26.-50", "website": "", "province": "", "location": "Al Asaa ", "notes": "textiles out let"}, {"id": "COMP- 027", "name": "orented business", "ownership": "Sole propriotorship", "industry": "Manufacturing", "size": "51.-100", "website": "", "province": "", "location": "Riyadh", "notes": "rubber product , lether product"}, {"id": "COMP- 028", "name": "focuz", "ownership": "Foreign Company", "industry": "Trading", "size": "51.-100", "website": "", "province": "", "location": "Riyadh", "notes": "group of business"}, {"id": "COMP- 029", "name": "", "ownership": "Saudi Company", "industry": "Manufacturing", "size": "51.-100", "website": "", "province": "", "location": "Riyadh", "notes": "group of business"}, {"id": "COMP- 030", "name": "suhas chappalli", "ownership": "NIL", "industry": "", "size": "", "website": "", "province": "", "location": "Riyadh", "notes": "ref networks'"}, {"id": "COMP- 031", "name": "juda", "ownership": "Saudi Company", "industry": "Trading", "size": "51.-100", "website": "", "province": "", "location": "Dammam", "notes": "industrail supplers"}, {"id": "COMP- 032", "name": "car workers", "ownership": "Sole propriotorship", "industry": "Service", "size": "26.-50", "website": "", "province": "", "location": "Riyadh", "notes": "car sticker works"}, {"id": "COMP- 033", "name": "car workers", "ownership": "Sole propriotorship", "industry": "service", "size": "26.-50", "website": "", "province": "", "location": "Riyadh", "notes": "car sticker works"}, {"id": "COMP- 034", "name": "", "ownership": "Sole propriotorship", "industry": "service", "size": "26.-50", "website": "", "province": "", "location": "Dammam", "notes": "supermarkets and travels"}, {"id": "COMP- 035", "name": "b gate contract", "ownership": "Sole propriotorship", "industry": "Contracting", "size": "11.-25", "website": "", "province": "", "location": "Dammam", "notes": "contarcting "}, {"id": "COMP- 036", "name": "buraq", "ownership": "Foreign Company", "industry": "Service", "size": "11.-25", "website": "", "province": "", "location": "Dammam", "notes": "logistics"}, {"id": "COMP- 037", "name": "synergy", "ownership": "Foreign Company", "industry": "Service", "size": "100.-250", "website": "", "province": "", "location": "Dammam", "notes": "chemical"}, {"id": "COMP- 038", "name": "juda", "ownership": "Saudi Company", "industry": "Trading", "size": "51.-100", "website": "", "province": "", "location": "Dammam", "notes": "industrail supplers"}, {"id": "COMP- 039", "name": "basheerkka", "ownership": "Saudi Company", "industry": "Manufacturing", "size": "51.-100", "website": "", "province": "", "location": "Dammam", "notes": "rubber product , lether product"}, {"id": "COMP- 040", "name": "Globe", "ownership": "", "industry": "", "size": "", "website": "", "province": "", "location": "Dammam", "notes": "pocurment head"}, {"id": "COMP- 041", "name": "Fujistar", "ownership": "", "industry": "Trading", "size": "", "website": "", "province": "", "location": "", "notes": ""}], "contacts": [{"id": "CONT 001", "companyId": "COMP- 001", "name": "Azeez", "title": "Partner", "email": "", "phone": "535177277", "alt": ""}, {"id": "CONT 002", "companyId": "COMP- 002", "name": "firoz", "title": "Owner", "email": "", "phone": "563345391", "alt": ""}, {"id": "CONT 003", "companyId": "COMP- 003", "name": "Hyder", "title": "Partner", "email": "", "phone": "550283355", "alt": ""}, {"id": "CONT 004", "companyId": "COMP- 004", "name": "shuaibkka", "title": "Owner", "email": "", "phone": "562786294", "alt": ""}, {"id": "CONT 005", "companyId": "COMP- 005", "name": "Rabeeh", "title": "Operational Manager", "email": "", "phone": "582921751", "alt": ""}, {"id": "CONT 006", "companyId": "COMP- 006", "name": "shamseerkka", "title": "Partner", "email": "", "phone": "559913922", "alt": ""}, {"id": "CONT 007", "companyId": "COMP- 007", "name": "Moahmmedali", "title": "Partner", "email": "", "phone": "538017807", "alt": ""}, {"id": "CONT 008", "companyId": "COMP- 007", "name": "Latheef", "title": "Partner", "email": "", "phone": "566398272", "alt": ""}, {"id": "CONT 009", "companyId": "COMP- 008", "name": "faizal kka", "title": "Partner", "email": "", "phone": "550534533", "alt": ""}, {"id": "CONT 010", "companyId": "COMP- 009", "name": "Sajeer", "title": "Finance Head", "email": "", "phone": "546189119", "alt": ""}, {"id": "CONT 011", "companyId": "COMP- 010", "name": "shameer", "title": "Owner", "email": "", "phone": "548023243", "alt": ""}, {"id": "CONT 012", "companyId": "COMP- 011", "name": "Shuhaib", "title": "Working Partner", "email": "", "phone": "532833253", "alt": ""}, {"id": "CONT 013", "companyId": "COMP- 013", "name": "Ibrahim", "title": "Owner", "email": "", "phone": "504843640", "alt": ""}, {"id": "CONT 014", "companyId": "COMP- 014", "name": "Kabeer", "title": "Owner", "email": "", "phone": "540447399", "alt": ""}, {"id": "CONT 015", "companyId": "COMP- 015", "name": "Shabeer", "title": "Owner", "email": "", "phone": "555165477", "alt": ""}, {"id": "CONT 016", "companyId": "COMP- 016", "name": "Aswin", "title": "Owner", "email": "", "phone": "556312509", "alt": ""}, {"id": "CONT 017", "companyId": "COMP- 017", "name": "ajmal jubail haneefa", "title": "Owner", "email": "", "phone": "508432220", "alt": ""}, {"id": "CONT 018", "companyId": "COMP- 018", "name": "kabeer ", "title": "Owner", "email": "", "phone": "919961697782", "alt": ""}, {"id": "CONT 019", "companyId": "COMP- 019", "name": "ax maduvil", "title": "Owner", "email": "", "phone": "551530963", "alt": ""}, {"id": "CONT 020", "companyId": "COMP- 020", "name": "fuji satr", "title": "Operational Manager", "email": "", "phone": "535116988", "alt": ""}, {"id": "CONT 021", "companyId": "COMP- 021", "name": "shahabas", "title": "Owner", "email": "", "phone": "583316758", "alt": ""}, {"id": "CONT 022", "companyId": "COMP- 022", "name": "shihab", "title": "Owner", "email": "", "phone": "565408296", "alt": ""}, {"id": "CONT 023", "companyId": "COMP- 023", "name": "shihab", "title": "Owner", "email": "", "phone": "9544953396", "alt": ""}, {"id": "CONT 024", "companyId": "COMP- 024", "name": "mahir", "title": "Owner", "email": "", "phone": "530807552", "alt": ""}, {"id": "CONT 025", "companyId": "COMP- 025", "name": "navas", "title": "director", "email": "", "phone": "554409488", "alt": ""}, {"id": "CONT 026", "companyId": "COMP- 026", "name": "shalu", "title": "MD", "email": "", "phone": "546088545", "alt": ""}, {"id": "CONT 027", "companyId": "COMP- 027", "name": "shihab", "title": "Working Partner", "email": "", "phone": "565584068", "alt": ""}, {"id": "CONT 028", "companyId": "COMP- 028", "name": "shihab", "title": "PA - SAUDI", "email": "", "phone": "539386405", "alt": ""}, {"id": "CONT 029", "companyId": "COMP- 029", "name": "", "title": "", "email": "", "phone": "", "alt": ""}, {"id": "CONT 030", "companyId": "COMP- 030", "name": "suhas cheppalli", "title": "business club", "email": "", "phone": "596931855", "alt": ""}, {"id": "CONT 031", "companyId": "COMP- 031", "name": "arshad cheruvadi", "title": "HR", "email": "", "phone": "0509379424", "alt": ""}, {"id": "CONT 032", "companyId": "COMP- 032", "name": "hariskka ", "title": "partner", "email": "", "phone": "567208388", "alt": ""}, {"id": "CONT 033", "companyId": "COMP- 033", "name": "iqbalkks", "title": "partner", "email": "", "phone": "509425751", "alt": ""}, {"id": "CONT 034", "companyId": "COMP- 034", "name": "shareeefkka kmmc", "title": "Owner", "email": "", "phone": "08811824002 , 0561211196", "alt": ""}, {"id": "CONT 035", "companyId": "COMP- 035", "name": "shareef lulu", "title": "partner", "email": "", "phone": "506889100", "alt": ""}, {"id": "CONT 036", "companyId": "COMP- 036", "name": "thanif'", "title": "Partner", "email": "", "phone": "543722002", "alt": ""}, {"id": "CONT 037", "companyId": "COMP- 037", "name": "thoufiq", "title": "accountant", "email": "", "phone": "575300944", "alt": ""}, {"id": "CONT 038", "companyId": "COMP- 038", "name": "rashid", "title": "admintration", "email": "", "phone": "530817484", "alt": ""}, {"id": "CONT 039", "companyId": "COMP- 039", "name": "basheerkka", "title": "partner", "email": "", "phone": "0532350038", "alt": ""}, {"id": "CONT 040", "companyId": "COMP- 040", "name": "karthik", "title": "pocurment", "email": "", "phone": "509392369", "alt": ""}, {"id": "CONT 041", "companyId": "COMP- 041", "name": "Subhash", "title": "HR Manager", "email": "", "phone": "532176182", "alt": ""}, {"id": "CONT 041", "companyId": "COMP- 042", "name": "Fayiz", "title": "", "email": "", "phone": "536315146", "alt": ""}, {"id": "CONT 042", "companyId": "COMP- 043", "name": "", "title": "", "email": "", "phone": "", "alt": ""}]}</script>
+<script>
+/* ============================== DATA LAYER ============================== */
+const SEED = JSON.parse(document.getElementById('seedData').textContent);
+const LS_KEY = 'strivepath_crm_v1';
+const DEFAULT_LISTS = {
+  statuses: ["New","Contacted","Interested","Proposal Sent","Negotiation","Won","Lost","Unresponsive / Expired"],
+  sources: ["Management Reference","Client Reference","Staff Reference","Digital Marketing","Walk In"],
+  services: ["Auditing","Book keeping","Books Cleaning For Audit","Company formation","Finalisation & Review","PRO/ GRO","Zoho"],
+  owners: ["Muhammed","Riyas","Risvan"],
+  industries: ["Trading","Contracting","Service","Wholesaler","Retail","Manufacturing"],
+  sizes: ["0-5","6-10","11-25","26-50","51-100","100-250","250+"],
+  ownerships: ["Foreign Company","Saudi Company","GCC owned Company","Sole propriotorship","NIL"],
+  provinces: ["Eastern","Central","Western","Northern","Southern"]
+};
+const STATUS_META = {
+  "New":              {c:"#2563A8", soft:"var(--blue-soft)",  t:"var(--blue)"},
+  "Contacted":        {c:"#0E7C7B", soft:"var(--teal-soft)",  t:"var(--teal)"},
+  "Interested":       {c:"#6D4FA3", soft:"var(--violet-soft)",t:"var(--violet)"},
+  "Proposal Sent":    {c:"#A66A12", soft:"var(--amber-soft)", t:"var(--amber)"},
+  "Negotiation":      {c:"#B98A2F", soft:"var(--brass-soft)", t:"var(--brass)"},
+  "Won":              {c:"#1E7A46", soft:"var(--green-soft)", t:"var(--green)"},
+  "Lost":             {c:"#B3372F", soft:"var(--red-soft)",   t:"var(--red)"},
+  "Unresponsive / Expired": {c:"#78889A", soft:"var(--grey-soft)", t:"var(--ink-2)"},
+  "No Status":        {c:"#9AA9B8", soft:"var(--grey-soft)", t:"var(--ink-3)"}
+};
+const OPEN_EXCLUDE = ["Won","Lost","Unresponsive / Expired"];
+
+function normStatus(s){
+  if(!s) return "";
+  const t = String(s).trim();
+  const hit = DEFAULT_LISTS.statuses.find(x => x.toLowerCase() === t.toLowerCase());
+  return hit || t;
+}
+
+function buildInitialState(){
+  const leads = SEED.leads.map(l => ({
+    ...l,
+    status: normStatus(l.status),
+    priority: "Normal",
+    email: "", phone: "",
+    expectedClose: "", lostReason: "",
+    activity: []
+  }));
+  // attach phone/email from contacts where names match
+  leads.forEach(l => {
+    const ct = SEED.contacts.find(c => c.companyId === l.companyId && c.name && l.contact && c.name.toLowerCase() === l.contact.toLowerCase());
+    if(ct){ l.phone = ct.phone || ""; l.email = ct.email || ""; }
+  });
+  return {
+    leads,
+    companies: SEED.companies.map(c => ({...c})),
+    contacts: SEED.contacts.map(c => ({...c})),
+    lists: JSON.parse(JSON.stringify(DEFAULT_LISTS))
+  };
+}
+
+const storage = {
+  load(){ try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } },
+  save(s){ try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch(e){ /* in-memory only (preview mode) */ } },
+  clear(){ try { localStorage.removeItem(LS_KEY); } catch(e){} }
+};
+
+let state = storage.load() || buildInitialState();
+if(!state.lists) state.lists = JSON.parse(JSON.stringify(DEFAULT_LISTS));
+function persist(){ storage.save(state); }
+
+/* ============================== HELPERS ============================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt = n => (Number(n)||0).toLocaleString('en-US');
+const fmtSAR = n => 'SAR ' + fmt(n);
+const todayStr = () => new Date().toISOString().slice(0,10);
+function daysDiff(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  if(isNaN(d)) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((d - t) / 86400000);
+}
+function fmtDate(s){ if(!s) return ""; const d = new Date(s+'T00:00:00'); if(isNaN(d)) return s; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function initials(name){ if(!name) return "—"; return name.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join(""); }
+function weighted(l){ return (Number(l.value)||0) * (Number(l.prob)||0); }
+function nextId(list, prefix, pad){
+  let max = 0;
+  list.forEach(x => { const m = String(x.id||"").match(/(\d+)\s*$/); if(m) max = Math.max(max, parseInt(m[1])); });
+  return prefix + String(max+1).padStart(pad,'0');
+}
+function isOpen(l){ return !OPEN_EXCLUDE.includes(l.status); }
+function statusMeta(s){ return STATUS_META[s] || STATUS_META["No Status"]; }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2200); }
+function companyOf(l){ return state.companies.find(c => c.id === l.companyId || (c.name && c.name.toLowerCase() === (l.company||"").toLowerCase())); }
+
+/* ============================== NAVIGATION ============================== */
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+function showView(v){
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-'+v));
+  render();
+}
+$('globalSearch').addEventListener('input', e => {
+  showView('leads');
+  $('fSearch').value = e.target.value;
+  renderLeads();
+});
+
+/* ============================== DASHBOARD ============================== */
+function renderDashboard(){
+  const L = state.leads;
+  const open = L.filter(isOpen);
+  const won = L.filter(l => l.status === "Won");
+  const pipelineVal = open.reduce((s,l)=>s+(Number(l.value)||0),0);
+  const weightedVal = open.reduce((s,l)=>s+weighted(l),0);
+  const wonVal = won.reduce((s,l)=>s+(Number(l.value)||0),0);
+  const overdue = open.filter(l => { const d = daysDiff(l.followUp); return d !== null && d < 0; });
+  const due30 = open.filter(l => { const d = daysDiff(l.followUp); return d !== null && d >= 0 && d <= 30; });
+  const noDate = open.filter(l => !l.followUp);
+  const now = new Date();
+  $('dashDate').textContent = 'Strivepath Advisory · ' + now.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="lbl">Total Leads</div><div class="val">${L.length}</div><div class="delta">${open.length} open</div></div>
+    <div class="kpi"><div class="lbl">Won</div><div class="val" style="color:var(--green)">${won.length}</div><div class="delta">${fmtSAR(wonVal)}</div></div>
+    <div class="kpi hl"><div class="lbl">Pipeline Value</div><div class="val">${fmt(pipelineVal)}<small>SAR</small></div></div>
+    <div class="kpi"><div class="lbl">Weighted Value</div><div class="val" style="color:var(--brass)">${fmt(Math.round(weightedVal))}<small>SAR</small></div></div>
+    <div class="kpi ${overdue.length?'warn':''}"><div class="lbl">Overdue Follow-ups</div><div class="val">${overdue.length}</div></div>
+    <div class="kpi"><div class="lbl">Due Next 30 Days</div><div class="val">${due30.length}</div></div>
+    <div class="kpi"><div class="lbl">No Follow-up Date</div><div class="val" style="color:var(--ink-2)">${noDate.length}</div></div>`;
+
+  // funnel strip
+  const stages = state.lists.statuses.filter(s => !["Lost","Unresponsive / Expired"].includes(s));
+  const noSt = L.filter(l => !l.status).length;
+  let funnelHtml = stages.map(s => {
+    const n = L.filter(l => l.status === s).length;
+    return `<div class="fstage" style="background:${statusMeta(s).c}" onclick="jumpToStatus('${esc(s)}')"><div class="fs-n">${n}</div><div class="fs-l">${esc(s)}</div></div>`;
+  }).join("");
+  if(noSt) funnelHtml += `<div class="fstage" style="background:${STATUS_META['No Status'].c}" onclick="jumpToStatus('')"><div class="fs-n">${noSt}</div><div class="fs-l">No status</div></div>`;
+  $('funnel').innerHTML = funnelHtml;
+
+  // breakdown charts
+  const bars = (groups, colorFn) => {
+    const max = Math.max(1, ...groups.map(g => g.count));
+    return groups.map(g => `
+      <div class="hbar">
+        <span class="name" title="${esc(g.name)}">${esc(g.name)}</span>
+        <span class="track"><span class="fill" style="width:${(g.count/max*100).toFixed(1)}%;background:${colorFn(g)}"></span></span>
+        <span class="num">${g.count} · ${fmt(g.value)}</span>
+      </div>`).join("") || '<div class="empty-note">No data</div>';
+  };
+  const groupBy = keyFn => {
+    const m = new Map();
+    L.forEach(l => {
+      const k = keyFn(l) || "(Not set)";
+      if(!m.has(k)) m.set(k, {name:k, count:0, value:0});
+      const g = m.get(k); g.count++; g.value += Number(l.value)||0;
+    });
+    return [...m.values()].sort((a,b)=>b.count-a.count);
+  };
+  $('chStatus').innerHTML  = bars(groupBy(l=>l.status),  g => (STATUS_META[g.name]||STATUS_META["No Status"]).c);
+  $('chService').innerHTML = bars(groupBy(l=>l.service), () => 'var(--navy-3)');
+  $('chSource').innerHTML  = bars(groupBy(l=>l.source),  () => 'var(--teal)');
+  $('chOwner').innerHTML   = bars(groupBy(l=>l.owner),   () => 'var(--brass)');
+
+  // follow-up tables
+  const fuTable = (rows, dayLabel, dayFn) => {
+    if(!rows.length) return '<div class="empty-note">Nothing here — all clear.</div>';
+    return `<table class="mini-table"><thead><tr><th>Lead</th><th>Company</th><th>Service</th><th>Follow-up</th><th>Owner</th><th>${dayLabel}</th><th>Status</th></tr></thead><tbody>` +
+      rows.map(l => `<tr onclick="openLeadModal('${esc(l.id)}')" style="cursor:pointer">
+        <td class="num">${esc(l.id)}</td><td><b>${esc(l.company)}</b></td><td>${esc(l.service)}</td>
+        <td class="num">${fmtDate(l.followUp)}</td><td>${esc(l.owner)||'<span class="muted">—</span>'}</td>
+        <td class="num"><b>${dayFn(l)}</b></td>
+        <td><span class="pill" style="background:${statusMeta(l.status).soft};color:${statusMeta(l.status).t}">${esc(l.status||'No status')}</span></td>
+      </tr>`).join("") + '</tbody></table>';
+  };
+  const dueSorted = due30.slice().sort((a,b)=>daysDiff(a.followUp)-daysDiff(b.followUp));
+  const odSorted = overdue.slice().sort((a,b)=>daysDiff(a.followUp)-daysDiff(b.followUp));
+  $('dueCnt').textContent = due30.length; $('odCnt').textContent = overdue.length;
+  $('dueTable').innerHTML = fuTable(dueSorted, 'In (days)', l => daysDiff(l.followUp));
+  $('odTable').innerHTML = fuTable(odSorted, 'Overdue (days)', l => Math.abs(daysDiff(l.followUp)));
+}
+function jumpToStatus(s){
+  showView('leads');
+  $('fStatus').value = s === '' ? '(none)' : s;
+  renderLeads();
+}
+
+/* ============================== PIPELINE BOARD ============================== */
+function renderBoard(){
+  fillSelect($('pipeOwner'), state.lists.owners, 'All owners');
+  fillSelect($('pipeService'), state.lists.services, 'All services');
+  const owner = $('pipeOwner').value, service = $('pipeService').value;
+  let L = state.leads;
+  if(owner && owner !== '__all') L = L.filter(l => l.owner === owner);
+  if(service && service !== '__all') L = L.filter(l => l.service === service);
+
+  const cols = [...state.lists.statuses];
+  const hasNoStatus = L.some(l => !l.status);
+  const board = $('board'); board.innerHTML = "";
+  const colDefs = hasNoStatus ? ["__none", ...cols] : cols;
+
+  colDefs.forEach(st => {
+    const isNone = st === "__none";
+    const label = isNone ? "No Status" : st;
+    const items = L.filter(l => isNone ? !l.status : l.status === st);
+    const val = items.reduce((s,l)=>s+(Number(l.value)||0),0);
+    const wval = items.reduce((s,l)=>s+weighted(l),0);
+    const meta = statusMeta(label);
+    const col = document.createElement('div');
+    col.className = 'col'; col.dataset.status = isNone ? "" : st;
+    col.innerHTML = `<div class="colhead">
+        <div class="ct"><span class="dot" style="background:${meta.c}"></span><span class="cn">${esc(label)}</span><span class="cc">${items.length}</span></div>
+        <div class="cv">${fmtSAR(val)} · weighted <b>${fmt(Math.round(wval))}</b></div>
+      </div><div class="cards"></div>`;
+    const cards = col.querySelector('.cards');
+    items.forEach(l => cards.appendChild(leadCard(l, meta)));
+    // drag targets
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('dragover'); });
+    col.addEventListener('dragleave', () => col.classList.remove('dragover'));
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      const lead = state.leads.find(x => x.id === id);
+      if(lead && lead.status !== col.dataset.status){
+        const from = lead.status || "No status";
+        lead.status = col.dataset.status;
+        lead.lastAction = todayStr();
+        logActivity(lead, `Moved from ${from} to ${col.dataset.status || "No status"}`);
+        persist(); render();
+        toast(`${lead.company || lead.id} → ${col.dataset.status || "No status"}`);
+      }
+    });
+    board.appendChild(col);
+  });
+}
+function leadCard(l, meta){
+  const d = daysDiff(l.followUp);
+  const card = document.createElement('div');
+  card.className = 'lead-card'; card.draggable = true;
+  card.style.borderLeftColor = meta.c;
+  const flag = (isOpen(l) && d !== null)
+    ? (d < 0 ? `<span class="lc-flag overdue">Overdue ${Math.abs(d)}d</span>` : (d <= 7 ? `<span class="lc-flag soon">Due in ${d}d</span>` : "")) : "";
+  const prio = l.priority === "High" ? `<span class="lc-flag prio">High</span>` : "";
+  card.innerHTML = `
+    <div class="lc-co">${esc(l.company || l.id)}</div>
+    <div class="lc-sv">${esc(l.service || "—")}${l.contact ? ' · '+esc(l.contact) : ''}</div>
+    ${flag||prio ? `<div>${flag}${prio}</div>` : ''}
+    <div class="lc-row">
+      <span class="lc-val ${Number(l.value)?'':'zero'}">${Number(l.value) ? fmtSAR(l.value) : 'No value'}</span>
+      <span class="avatar ${l.owner?'':'none'}" title="${esc(l.owner||'Unassigned')}">${initials(l.owner)}</span>
+    </div>`;
+  card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', l.id); card.classList.add('dragging'); });
+  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  card.addEventListener('click', () => openLeadModal(l.id));
+  return card;
+}
+function fillSelect(sel, options, allLabel){
+  const cur = sel.value;
+  sel.innerHTML = `<option value="__all">${allLabel}</option>` + options.map(o=>`<option>${esc(o)}</option>`).join("");
+  if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+}
+
+/* ============================== LEADS TABLE ============================== */
+let leadSort = {key:'id', dir:1};
+function renderLeadFilters(){
+  const mk = (sel, opts, label, withNone) => {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="__all">${label}</option>` + (withNone?`<option value="(none)">No status</option>`:"") + opts.map(o=>`<option>${esc(o)}</option>`).join("");
+    if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
+  };
+  mk($('fStatus'), state.lists.statuses, 'All statuses', true);
+  mk($('fService'), state.lists.services, 'All services');
+  mk($('fSource'), state.lists.sources, 'All sources');
+  mk($('fOwner'), state.lists.owners, 'All owners');
+}
+function renderLeads(){
+  renderLeadFilters();
+  const q = ($('fSearch').value||"").toLowerCase();
+  const fs = $('fStatus').value, fv = $('fService').value, fo = $('fSource').value, fw = $('fOwner').value;
+  let rows = state.leads.filter(l => {
+    if(fs !== '__all'){ if(fs === '(none)'){ if(l.status) return false; } else if(l.status !== fs) return false; }
+    if(fv !== '__all' && l.service !== fv) return false;
+    if(fo !== '__all' && l.source !== fo) return false;
+    if(fw !== '__all' && l.owner !== fw) return false;
+    if(q){
+      const hay = [l.id,l.company,l.contact,l.notes,l.service,l.owner,l.phone,l.email].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const dirs = leadSort.dir;
+  rows.sort((a,b)=>{
+    let va = a[leadSort.key], vb = b[leadSort.key];
+    if(leadSort.key === 'value' || leadSort.key === 'weighted'){ va = leadSort.key==='weighted'?weighted(a):Number(a.value)||0; vb = leadSort.key==='weighted'?weighted(b):Number(b.value)||0; return (va-vb)*dirs; }
+    return String(va||"").localeCompare(String(vb||""))*dirs;
+  });
+  const cols = [
+    ['id','Lead ID'],['company','Company'],['contact','Contact'],['service','Service'],['status','Status'],
+    ['value','Value (SAR)'],['weighted','Weighted'],['followUp','Next Follow-up'],['owner','Owner'],['notes','Notes']
+  ];
+  $('leadsTable').querySelector('thead').innerHTML = '<tr>' + cols.map(([k,lab]) =>
+    `<th onclick="sortLeads('${k}')">${lab}${leadSort.key===k?`<span class="arrow">${leadSort.dir>0?'▲':'▼'}</span>`:''}</th>`).join("") + '</tr>';
+  $('leadsTable').querySelector('tbody').innerHTML = rows.map(l => {
+    const m = statusMeta(l.status || "No Status");
+    const d = daysDiff(l.followUp);
+    const fu = l.followUp
+      ? `${fmtDate(l.followUp)} ${isOpen(l) && d!==null && d<0?`<span class="pill" style="background:var(--red-soft);color:var(--red)">−${Math.abs(d)}d</span>`: (isOpen(l)&&d!==null&&d<=7?`<span class="pill" style="background:var(--amber-soft);color:var(--amber)">${d}d</span>`:"")}`
+      : '<span class="muted">—</span>';
+    return `<tr onclick="openLeadModal('${esc(l.id)}')">
+      <td class="num">${esc(l.id)}</td>
+      <td><b>${esc(l.company)||'<span class="muted">—</span>'}</b></td>
+      <td>${esc(l.contact)||'<span class="muted">—</span>'}</td>
+      <td>${esc(l.service)||'<span class="muted">—</span>'}</td>
+      <td><span class="pill" style="background:${m.soft};color:${m.t}">${esc(l.status||'No status')}</span></td>
+      <td class="num">${Number(l.value)?fmt(l.value):'<span class="muted">—</span>'}</td>
+      <td class="num muted">${Math.round(weighted(l))?fmt(Math.round(weighted(l))):'—'}</td>
+      <td class="num">${fu}</td>
+      <td>${esc(l.owner)||'<span class="muted">Unassigned</span>'}</td>
+      <td class="wrap muted" title="${esc(l.notes)}">${esc((l.notes||"").slice(0,90))}${(l.notes||"").length>90?'…':''}</td>
+    </tr>`;
+  }).join("");
+  const tv = rows.reduce((s,l)=>s+(Number(l.value)||0),0);
+  $('leadFoot').textContent = `${rows.length} lead${rows.length===1?'':'s'} · total ${fmtSAR(tv)} · weighted ${fmtSAR(Math.round(rows.reduce((s,l)=>s+weighted(l),0)))}`;
+  $('leadCount').textContent = `${state.leads.length} total`;
+}
+function sortLeads(k){ leadSort = {key:k, dir: leadSort.key===k ? -leadSort.dir : 1}; renderLeads(); }
+
+/* ============================== LEAD MODAL ============================== */
+let editingLeadId = null;
+function fillFormSelect(sel, opts, current, blankLabel){
+  sel.innerHTML = `<option value="">${blankLabel||'—'}</option>` + opts.map(o=>`<option ${o===current?'selected':''}>${esc(o)}</option>`).join("");
+  if(current && !opts.includes(current)){ const o = document.createElement('option'); o.textContent = current; o.selected = true; sel.appendChild(o); }
+}
+function openLeadModal(id){
+  editingLeadId = id || null;
+  const l = id ? state.leads.find(x=>x.id===id) : null;
+  $('leadModalTitle').textContent = l ? 'Edit Lead' : 'New Lead';
+  $('leadModalId').textContent = l ? l.id : nextId(state.leads,'LD ',3);
+  $('leadDeleteBtn').style.display = l ? '' : 'none';
+  $('activityWrap').style.display = l ? '' : 'none';
+  $('companyList').innerHTML = state.companies.map(c=>`<option value="${esc(c.name)}">`).join("");
+  $('lf_company').value = l?.company || "";
+  $('lf_contact').value = l?.contact || "";
+  $('lf_email').value = l?.email || "";
+  $('lf_phone').value = l?.phone || "";
+  fillFormSelect($('lf_service'), state.lists.services, l?.service, 'Select service');
+  fillFormSelect($('lf_source'), state.lists.sources, l?.source, 'Select source');
+  fillFormSelect($('lf_status'), state.lists.statuses, l?.status, 'No status');
+  fillFormSelect($('lf_owner'), state.lists.owners, l?.owner, 'Unassigned');
+  const probs = ["0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1"];
+  $('lf_prob').innerHTML = '<option value="">—</option>' + probs.map(p=>`<option value="${p}" ${l&&String(l.prob)===String(Number(p))?'selected':''}>${Math.round(p*100)}%</option>`).join("");
+  $('lf_value').value = l?.value || "";
+  $('lf_priority').value = l?.priority || "Normal";
+  $('lf_close').value = l?.expectedClose || "";
+  $('lf_created').value = l?.created || todayStr();
+  $('lf_lastAction').value = l?.lastAction || "";
+  $('lf_followUp').value = l?.followUp || "";
+  $('lf_lostReason').value = l?.lostReason || "";
+  $('lf_notes').value = l?.notes || "";
+  toggleLost();
+  if(l) renderActivity(l);
+  $('leadOverlay').classList.add('open');
+}
+$('lf_status').addEventListener('change', toggleLost);
+function toggleLost(){ $('lostWrap').style.display = $('lf_status').value === 'Lost' ? '' : 'none'; }
+function renderActivity(l){
+  $('activityLog').innerHTML = (l.activity||[]).slice().reverse().map(a =>
+    `<div class="act"><span class="when">${fmtDate(a.date)}</span><span>${esc(a.text)}</span></div>`).join("") || '<div class="empty-note">No activity logged yet.</div>';
+}
+$('actInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.value.trim() && editingLeadId){
+    const l = state.leads.find(x=>x.id===editingLeadId);
+    logActivity(l, e.target.value.trim());
+    l.lastAction = todayStr(); $('lf_lastAction').value = l.lastAction;
+    e.target.value = ""; persist(); renderActivity(l);
+  }
+});
+function logActivity(l, text){ (l.activity = l.activity||[]).push({date: todayStr(), text}); }
+function saveLead(){
+  const company = $('lf_company').value.trim();
+  if(!company){ toast('Company name is required'); $('lf_company').focus(); return; }
+  let l = editingLeadId ? state.leads.find(x=>x.id===editingLeadId) : null;
+  if(!l){
+    l = {id: nextId(state.leads,'LD ',3), activity:[{date:todayStr(), text:'Lead created'}]};
+    state.leads.push(l);
+  }
+  // auto-create company record if new
+  let co = state.companies.find(c => c.name.toLowerCase() === company.toLowerCase());
+  if(!co){
+    co = {id: nextId(state.companies,'COMP-',3), name: company, ownership:"",industry:"",size:"",website:"",province:"",location:"",notes:""};
+    state.companies.push(co);
+  }
+  Object.assign(l, {
+    company, companyId: co.id,
+    contact: $('lf_contact').value.trim(),
+    email: $('lf_email').value.trim(),
+    phone: $('lf_phone').value.trim(),
+    service: $('lf_service').value, source: $('lf_source').value,
+    status: $('lf_status').value, owner: $('lf_owner').value,
+    value: Number($('lf_value').value)||0,
+    prob: Number($('lf_prob').value)||0,
+    priority: $('lf_priority').value,
+    expectedClose: $('lf_close').value,
+    created: $('lf_created').value,
+    lastAction: $('lf_lastAction').value,
+    followUp: $('lf_followUp').value,
+    lostReason: $('lf_lostReason').value,
+    notes: $('lf_notes').value
+  });
+  persist(); closeModal('leadOverlay'); render();
+  toast(editingLeadId ? 'Lead updated' : 'Lead ' + l.id + ' created');
+}
+function deleteLead(){
+  if(!editingLeadId) return;
+  if(!confirm('Delete this lead? This cannot be undone (unless you restore a backup).')) return;
+  state.leads = state.leads.filter(x=>x.id!==editingLeadId);
+  persist(); closeModal('leadOverlay'); render(); toast('Lead deleted');
+}
+
+/* ============================== COMPANIES ============================== */
+function renderCompanies(){
+  fillSelect($('fIndustry'), state.lists.industries, 'All industries');
+  fillSelect($('fProvince'), state.lists.provinces, 'All provinces');
+  const q = ($('fCoSearch').value||"").toLowerCase();
+  const fi = $('fIndustry').value, fp = $('fProvince').value;
+  let rows = state.companies.filter(c => {
+    if(fi !== '__all' && c.industry !== fi) return false;
+    if(fp !== '__all' && c.province !== fp) return false;
+    if(q && ![c.id,c.name,c.location,c.notes,c.industry].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('coTable').querySelector('thead').innerHTML = '<tr><th>ID</th><th>Company</th><th>Industry</th><th>Ownership</th><th>Size</th><th>Province</th><th>Location</th><th>Open Leads</th><th>Notes</th></tr>';
+  $('coTable').querySelector('tbody').innerHTML = rows.map(c => {
+    const openLeads = state.leads.filter(l => l.companyId === c.id && isOpen(l)).length;
+    return `<tr onclick="openCompanyModal('${esc(c.id)}')">
+      <td class="num muted">${esc(c.id)}</td><td><b>${esc(c.name)}</b></td>
+      <td>${esc(c.industry)||'<span class="muted">—</span>'}</td><td>${esc(c.ownership)||'<span class="muted">—</span>'}</td>
+      <td>${esc(c.size)||'—'}</td><td>${esc(c.province)||'—'}</td><td>${esc(c.location)||'—'}</td>
+      <td class="num">${openLeads?`<span class="pill" style="background:var(--blue-soft);color:var(--blue)">${openLeads}</span>`:'<span class="muted">0</span>'}</td>
+      <td class="wrap muted">${esc((c.notes||"").slice(0,70))}</td>
+    </tr>`;
+  }).join("");
+  $('coCount').textContent = `${state.companies.length} total`;
+}
+let editingCoId = null;
+function openCompanyModal(id){
+  editingCoId = id || null;
+  const c = id ? state.companies.find(x=>x.id===id) : null;
+  $('coModalTitle').textContent = c ? 'Edit Company' : 'New Company';
+  $('coModalId').textContent = c ? c.id : nextId(state.companies,'COMP-',3);
+  $('coDeleteBtn').style.display = c ? '' : 'none';
+  $('cf_name').value = c?.name || "";
+  fillFormSelect($('cf_ownership'), state.lists.ownerships, c?.ownership, 'Select');
+  fillFormSelect($('cf_industry'), state.lists.industries, c?.industry, 'Select');
+  fillFormSelect($('cf_size'), state.lists.sizes, c?.size, 'Select');
+  fillFormSelect($('cf_province'), state.lists.provinces, c?.province, 'Select');
+  $('cf_location').value = c?.location || "";
+  $('cf_website').value = c?.website || "";
+  $('cf_notes').value = c?.notes || "";
+  $('coOverlay').classList.add('open');
+}
+function saveCompany(){
+  const name = $('cf_name').value.trim();
+  if(!name){ toast('Company name is required'); return; }
+  let c = editingCoId ? state.companies.find(x=>x.id===editingCoId) : null;
+  if(!c){ c = {id: nextId(state.companies,'COMP-',3)}; state.companies.push(c); }
+  Object.assign(c, {
+    name, ownership: $('cf_ownership').value, industry: $('cf_industry').value,
+    size: $('cf_size').value, province: $('cf_province').value,
+    location: $('cf_location').value.trim(), website: $('cf_website').value.trim(), notes: $('cf_notes').value
+  });
+  state.leads.forEach(l => { if(l.companyId === c.id) l.company = c.name; });
+  persist(); closeModal('coOverlay'); render(); toast('Company saved');
+}
+function deleteCompany(){
+  if(!editingCoId) return;
+  const linked = state.leads.filter(l=>l.companyId===editingCoId).length;
+  if(!confirm(`Delete this company?${linked?` ${linked} lead(s) reference it (leads will be kept).`:''}`)) return;
+  state.companies = state.companies.filter(x=>x.id!==editingCoId);
+  persist(); closeModal('coOverlay'); render(); toast('Company deleted');
+}
+
+/* ============================== CONTACTS ============================== */
+function renderContacts(){
+  const q = ($('fCtSearch').value||"").toLowerCase();
+  let rows = state.contacts.filter(c => {
+    const co = state.companies.find(x=>x.id===c.companyId);
+    if(q && ![c.id,c.name,c.title,c.email,c.phone,co?.name].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('ctTable').querySelector('thead').innerHTML = '<tr><th>ID</th><th>Name</th><th>Job Title</th><th>Company</th><th>Phone</th><th>Email</th><th>Alt. Number</th></tr>';
+  $('ctTable').querySelector('tbody').innerHTML = rows.map(c => {
+    const co = state.companies.find(x=>x.id===c.companyId);
+    return `<tr onclick="openContactModal('${esc(c.id)}')">
+      <td class="num muted">${esc(c.id)}</td><td><b>${esc(c.name)||'—'}</b></td><td>${esc(c.title)||'<span class="muted">—</span>'}</td>
+      <td>${esc(co?.name)||'<span class="muted">—</span>'}</td>
+      <td class="num">${esc(c.phone)||'<span class="muted">—</span>'}</td>
+      <td>${c.email?`<a href="mailto:${esc(c.email)}" onclick="event.stopPropagation()">${esc(c.email)}</a>`:'<span class="muted">—</span>'}</td>
+      <td class="num">${esc(c.alt)||'<span class="muted">—</span>'}</td>
+    </tr>`;
+  }).join("");
+  $('ctCount').textContent = `${state.contacts.length} total`;
+}
+let editingCtId = null;
+function openContactModal(id){
+  editingCtId = id || null;
+  const c = id ? state.contacts.find(x=>x.id===id) : null;
+  const co = c ? state.companies.find(x=>x.id===c.companyId) : null;
+  $('ctModalTitle').textContent = c ? 'Edit Contact' : 'New Contact';
+  $('ctModalId').textContent = c ? c.id : nextId(state.contacts,'CONT ',3);
+  $('ctDeleteBtn').style.display = c ? '' : 'none';
+  $('companyList').innerHTML = state.companies.map(x=>`<option value="${esc(x.name)}">`).join("");
+  $('tf_name').value = c?.name || ""; $('tf_title').value = c?.title || "";
+  $('tf_company').value = co?.name || "";
+  $('tf_email').value = c?.email || ""; $('tf_phone').value = c?.phone || ""; $('tf_alt').value = c?.alt || "";
+  $('ctOverlay').classList.add('open');
+}
+function saveContact(){
+  const name = $('tf_name').value.trim();
+  if(!name){ toast('Contact name is required'); return; }
+  let c = editingCtId ? state.contacts.find(x=>x.id===editingCtId) : null;
+  if(!c){ c = {id: nextId(state.contacts,'CONT ',3)}; state.contacts.push(c); }
+  const coName = $('tf_company').value.trim();
+  let co = coName ? state.companies.find(x=>x.name.toLowerCase()===coName.toLowerCase()) : null;
+  if(coName && !co){ co = {id: nextId(state.companies,'COMP-',3), name: coName, ownership:"",industry:"",size:"",website:"",province:"",location:"",notes:""}; state.companies.push(co); }
+  Object.assign(c, { name, title: $('tf_title').value.trim(), companyId: co?.id || "", email: $('tf_email').value.trim(), phone: $('tf_phone').value.trim(), alt: $('tf_alt').value.trim() });
+  persist(); closeModal('ctOverlay'); render(); toast('Contact saved');
+}
+function deleteContact(){
+  if(!editingCtId) return;
+  if(!confirm('Delete this contact?')) return;
+  state.contacts = state.contacts.filter(x=>x.id!==editingCtId);
+  persist(); closeModal('ctOverlay'); render(); toast('Contact deleted');
+}
+
+/* ============================== SETTINGS ============================== */
+const LIST_LABELS = {statuses:"Lead statuses (pipeline stages)", sources:"Lead sources", services:"Services", owners:"Owners / team", industries:"Industries", sizes:"Company sizes", ownerships:"Ownership types", provinces:"Provinces"};
+function renderSettings(){
+  $('listEditors').innerHTML = Object.entries(LIST_LABELS).map(([key,label]) => `
+    <div class="panel">
+      <h3>${label}</h3>
+      <div class="chiplist">${state.lists[key].map((v,i)=>`<span class="chip">${esc(v)}${key==='statuses'&&DEFAULT_LISTS.statuses.includes(v)?'':`<button title="Remove" onclick="removeListItem('${key}',${i})">×</button>`}</span>`).join("")}</div>
+      <div class="addrow"><input id="add_${key}" placeholder="Add option…" onkeydown="if(event.key==='Enter')addListItem('${key}')"><button class="btn btn-ghost btn-sm" onclick="addListItem('${key}')">Add</button></div>
+    </div>`).join("");
+}
+function addListItem(key){
+  const inp = $('add_'+key); const v = inp.value.trim();
+  if(!v) return;
+  if(state.lists[key].some(x=>x.toLowerCase()===v.toLowerCase())){ toast('Already exists'); return; }
+  state.lists[key].push(v); inp.value=""; persist(); renderSettings(); toast('Added');
+}
+function removeListItem(key,i){
+  const v = state.lists[key][i];
+  state.lists[key].splice(i,1); persist(); renderSettings(); toast(`Removed "${v}"`);
+}
+
+/* ============================== IMPORT / EXPORT ============================== */
+function download(name, content, type){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+}
+function csvCell(v){ v = String(v ?? ""); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(kind){
+  const stamp = todayStr();
+  if(kind==='leads'){
+    const hdr = ["Lead ID","Date Created","Company ID","Company Name","Primary Contact","Email","Phone","Lead Source","Service","Lead Status","Estimated Value (SAR)","Win Probability","Weighted Value (SAR)","Priority","Expected Close","Last Action Date","Next Follow-Up","Owner","Lost Reason","Notes"];
+    const rows = state.leads.map(l => [l.id,l.created,l.companyId,l.company,l.contact,l.email,l.phone,l.source,l.service,l.status,l.value,l.prob,Math.round(weighted(l)),l.priority,l.expectedClose,l.lastAction,l.followUp,l.owner,l.lostReason,l.notes]);
+    download(`leads_${stamp}.csv`, [hdr, ...rows].map(r=>r.map(csvCell).join(",")).join("\n"), 'text/csv');
+  } else if(kind==='companies'){
+    const hdr = ["Company ID","Company Name","Ownership Type","Industry","Company Size","Website","Province","Location","Notes"];
+    const rows = state.companies.map(c=>[c.id,c.name,c.ownership,c.industry,c.size,c.website,c.province,c.location,c.notes]);
+    download(`companies_${stamp}.csv`, [hdr, ...rows].map(r=>r.map(csvCell).join(",")).join("\n"), 'text/csv');
+  } else {
+    const hdr = ["Contact ID","Company ID","Company Name","Name","Job Title","Email","Phone","Alternative Number"];
+    const rows = state.contacts.map(c=>{const co=state.companies.find(x=>x.id===c.companyId);return [c.id,c.companyId,co?.name||"",c.name,c.title,c.email,c.phone,c.alt];});
+    download(`contacts_${stamp}.csv`, [hdr, ...rows].map(r=>r.map(csvCell).join(",")).join("\n"), 'text/csv');
+  }
+  toast('CSV downloaded');
+}
+function exportJSON(){
+  download(`strivepath_crm_backup_${todayStr()}.json`, JSON.stringify(state, null, 1), 'application/json');
+  toast('Backup downloaded');
+}
+function importJSON(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!data.leads || !data.companies) throw new Error('Invalid backup file');
+      state = data;
+      if(!state.lists) state.lists = JSON.parse(JSON.stringify(DEFAULT_LISTS));
+      persist(); render(); toast('Backup restored — ' + state.leads.length + ' leads loaded');
+    } catch(err){ toast('Could not read that file: ' + err.message); }
+  };
+  reader.readAsText(file); input.value = "";
+}
+function resetData(){
+  if(!confirm('Reset everything back to the original Excel data? All changes made in the app will be lost.')) return;
+  storage.clear(); state = buildInitialState(); persist(); render(); toast('Reset to original Excel data');
+}
+
+/* ============================== SHARED ============================== */
+function closeModal(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('mousedown', e => { if(e.target === o) o.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open')); });
+
+function render(){
+  renderDashboard();
+  renderBoard();
+  renderLeads();
+  renderCompanies();
+  renderContacts();
+  renderSettings();
+}
+render();
+</script>
+</body>
+</html>
